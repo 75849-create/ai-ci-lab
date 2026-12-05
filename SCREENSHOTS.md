@@ -1,2 +1,3 @@
 # Evidence checklist
 Create `screenshots/` and save genuine screenshots of test runs, model metrics, quarantine file, LOW/HIGH GitHub PR comments and Actions runs, Jenkins passing build and archived artifacts, and failing build if required. Do not submit mock screenshots.
+![alt text](<screen shot 1.PNG>) ![alt text](<screenshot 2.PNG>) ![alt text](<screenshot 3.PNG>) ![alt text](<screenshot 4.PNG>) ![alt text](<screenshot 5.PNG>) ![alt text](<screenshot 6.PNG>) ![alt text](<screenshot 7.PNG>) ![alt text](<Screenshot 8.PNG>) ![alt text](<screenshot 9.PNG>) ![alt text](<screenshot 10.PNG>)
