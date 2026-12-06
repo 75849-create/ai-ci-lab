@@ -29,3 +29,18 @@ def test_low_stock():
 def test_unknown_item_raises():
     with pytest.raises(ValueError):
         remove_stock({}, "pen", 1)
+
+
+def test_add_empty_item_raises():
+    with pytest.raises(ValueError):
+        add_stock({}, "", 2)
+
+
+def test_add_boolean_quantity_raises():
+    with pytest.raises(ValueError):
+        add_stock({}, "pen", True)
+
+
+def test_negative_threshold_raises():
+    with pytest.raises(ValueError):
+        low_stock({"pen": 2}, -1)
