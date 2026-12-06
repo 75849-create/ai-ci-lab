@@ -1,62 +1,88 @@
+
 pipeline {
     agent any
+
+    environment {
+        PYTHON = 'C:\\Users\\LENOVO\\AppData\\Local\\Programs\\Python\\Python312\\python.exe'
+    }
+
     stages {
         stage('Install') {
             steps {
-                sh 'python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt'
+                bat '"%PYTHON%" -m venv .venv'
+                bat '.venv\\Scripts\\python.exe -m pip install -r requirements.txt'
             }
         }
+
         stage('Risk Score') {
             steps {
-                sh '''
-                    . .venv/bin/activate
-                    git fetch origin main:refs/remotes/origin/main || true
-                    python ml/generate_history.py
-                    python ml/train.py
-                    python ml/predict_risk.py origin/main
-                    python ml/flaky.py
+                bat '''
+                    git fetch origin main:refs/remotes/origin/main
+                    if errorlevel 1 exit /b 1
+                    .venv\\Scripts\\python.exe ml/generate_history.py
+                    if errorlevel 1 exit /b 1
+                    .venv\\Scripts\\python.exe ml/train.py
+                    if errorlevel 1 exit /b 1
+                    .venv\\Scripts\\python.exe ml/predict_risk.py origin/main
+                    if errorlevel 1 exit /b 1
+                    .venv\\Scripts\\python.exe ml/flaky.py
+                    if errorlevel 1 exit /b 1
                 '''
-                script { env.RISK = readFile('risk_level.txt').trim() }
+                script {
+                    env.RISK = readFile('risk_level.txt').trim()
+                }
             }
         }
+
         stage('Checks') {
             parallel {
                 stage('Lint') {
-                    steps { sh '. .venv/bin/activate && flake8 app tests ml perf --max-line-length 100' }
+                    steps {
+                        bat '.venv\\Scripts\\python.exe -m flake8 app tests ml perf --max-line-length 100'
+                    }
                 }
+
                 stage('Tests') {
                     steps {
-                        sh '''
-                            . .venv/bin/activate
-                            if [ "$RISK" = "LOW" ]; then
-                              python -m pytest tests -m core -v
-                            else
-                              python -m pytest tests -v
-                            fi
+                        bat '''
+                            if "%RISK%"=="LOW" (
+                                .venv\\Scripts\\python.exe -m pytest tests -m core -v
+                            ) else (
+                                .venv\\Scripts\\python.exe -m pytest tests -v
+                            )
                         '''
                     }
                 }
             }
         }
+
         stage('Performance Gate') {
-            when { expression { return env.CHANGE_ID != null } }
+            when {
+                expression { return env.CHANGE_ID != null }
+            }
             steps {
-                sh '''
-                    . .venv/bin/activate
+                bat '''
                     git checkout origin/main -- app
-                    python -m perf.measure perf/baseline.json
+                    if errorlevel 1 exit /b 1
+                    .venv\\Scripts\\python.exe -m perf.measure perf/baseline.json
+                    if errorlevel 1 exit /b 1
                     git checkout HEAD -- app
-                    python -m perf.measure perf/current.json
-                    python perf/perf_gate.py
+                    if errorlevel 1 exit /b 1
+                    .venv\\Scripts\\python.exe -m perf.measure perf/current.json
+                    if errorlevel 1 exit /b 1
+                    .venv\\Scripts\\python.exe perf/perf_gate.py
                 '''
             }
         }
     }
+
     post {
         failure {
             echo 'Build failed; risk report and quarantine list follow.'
-            sh 'cat risk_comment.md || true; cat quarantine.txt || true'
+            bat 'if exist risk_comment.md type risk_comment.md'
+            bat 'if exist quarantine.txt type quarantine.txt'
         }
+
         always {
             archiveArtifacts artifacts: 'risk_comment.md,quarantine.txt', allowEmptyArchive: true
         }

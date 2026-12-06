@@ -85,3 +85,4 @@ Use Win+Shift+S on Windows. Save images in `screenshots/`. This package does not
 
 ## Notes
 Synthetic ML history is for lab demonstration, not production use. Performance results vary by machine. Thresholds can be configured with `P95_LIMIT_PERCENT`, `P99_LIMIT_PERCENT`, and `MEMORY_LIMIT_PERCENT`.
+
